@@ -70,3 +70,13 @@ def test_get_calibration_indices():
         get_calibration_indices(tix, ("2010-01-15", "2010-12-15"), groups=tix.month.values - 1),
         res,
     )
+
+
+@pytest.mark.parametrize(
+    "groups, num_groups",
+    [([0, 1, 0, 1], 2), (iter([0, 1, 0, 1]), None), (["dry", "wet", "dry", "wet"], None)],
+)
+def test_calibration_group_iterables(groups, num_groups):
+    tix = pd.date_range("2020-01-01", periods=4)
+    result = get_calibration_indices(tix, (tix[1], tix[2]), groups, num_groups)
+    np.testing.assert_array_equal(result, [[1, 2], [0, 1]])

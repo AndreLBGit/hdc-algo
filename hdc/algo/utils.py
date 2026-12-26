@@ -49,7 +49,8 @@ def get_calibration_indices(
         start: The start time of the calibration range.
         stop: The stop time of the calibration range.
         groups: Optional groups to consider for calibration.
-        num_groups: Optional number of groups to consider for calibration.
+        num_groups: If supplied, groups are zero-based indices. Otherwise,
+            rows follow the sorted unique group labels.
     """
     begin, end = calibration_range
 
@@ -57,13 +58,15 @@ def get_calibration_indices(
         return x.searchsorted(np.datetime64(v), side)  # type: ignore
 
     if groups is not None:
+        labels = groups if isinstance(groups, np.ndarray) else np.asarray(list(groups))
         if num_groups is None:
-            num_groups = len(np.unique(np.array(groups)))
+            keys, labels = np.unique(labels, return_inverse=True)
+            num_groups = len(keys)
         return np.array(
             [
                 [
-                    _get_ix(time[groups == ix].values, begin, "left"),  # type: ignore[attr-defined]
-                    _get_ix(time[groups == ix].values, end, "right"),  # type: ignore[attr-defined]
+                    _get_ix(time[labels == ix].values, begin, "left"),  # type: ignore[attr-defined]
+                    _get_ix(time[labels == ix].values, end, "right"),  # type: ignore[attr-defined]
                 ]
                 for ix in range(num_groups)
             ],
